@@ -47,7 +47,7 @@ async function repairDirectory(mouse, index, sector, profileCount) {
   for (let slot = 1; slot <= profileCount; slot++) {
     const offset = (slot - 1) * 4;
     if (word(directory, offset) !== slot || directory[offset + 2] !== Number(slot === sector)
-      || directory[offset + 3] !== 0) return false;
+      || ![0, 0xff].includes(directory[offset + 3])) return false;
   }
   if (word(directory, profileCount * 4) !== 0xffff) return false;
 
