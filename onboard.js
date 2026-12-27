@@ -160,6 +160,12 @@ export async function onboardProfile(mouse, dpi, rate) {
       } catch {
         throw new Error('Perfil salvo e ativo. O mouse não confirmou a seleção do estágio de DPI padrão.');
       }
+
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (await rate.get().catch(() => null) === nextRate) return;
+        if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 200));
+      }
+      throw new Error('Perfil salvo e ativo. O mouse ainda não reportou a taxa selecionada nesta conexão.');
     },
   };
 }

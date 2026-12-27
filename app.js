@@ -43,6 +43,7 @@ function render() {
   ui['mode-form'].hidden = !settings.mode;
   const profile = settings.profile;
   const liveRate = settings.rate?.options.find(option => option.id === settings.rate.current);
+  ui['live-rate-label'].textContent = mouse?.transport === 'Receptor USB' ? 'Taxa LIGHTSPEED' : 'Taxa reportada';
   ui['live-rate'].textContent = liveRate ? liveRate.hz + ' Hz' : '—';
   ui['lift-off'].textContent = ({ 1: 'Baixa', 2: 'Média', 3: 'Alta' })[settings.dpi?.lod] ?? '—';
   ui.onboard.hidden = !profile;

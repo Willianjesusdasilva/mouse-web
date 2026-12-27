@@ -165,15 +165,26 @@ export class Mouse {
     const extended = await this.feature(0x8061);
     const index = extended || await this.feature(0x8060);
     if (!index) return null;
-    const data = await this.request(index, extended ? 0x10 : 0);
-    const mask = extended ? word(data) : data[0];
+    // 0x8061 addresses the cable (0) and the LIGHTSPEED link (1) separately.
+    const link = this.transport === 'Receptor USB' ? 1 : 0;
+    const params = extended ? [link] : [];
+    const data = await this.request(index, extended ? 0x10 : 0, params);
+    let mask = extended ? word(data) : data[0];
+    if (extended && [0xc54d, 0xc09b].includes(this.device.productId)) {
+      try {
+        const perLink = word(await this.request(index, 0x00, params));
+        if (perLink) mask = perLink;
+      } catch {
+        // Some firmware only implements the list on function 0x10.
+      }
+    }
     const intervals = extended ? [8, 4, 2, 1, .5, .25, .125] : [1, 2, 3, 4, 5, 6, 7, 8];
     const options = intervals.map((interval, bit) => ({ id: extended ? bit : bit + 1, hz: Math.round(1000 / interval), bit }))
       .filter(option => mask & (1 << option.bit)).sort((a, b) => a.hz - b.hz);
     if (!options.length) return null;
-    const get = async () => (await this.request(index, extended ? 0x20 : 0x10))[0];
+    const get = async () => (await this.request(index, extended ? 0x20 : 0x10, params))[0];
     return {
-      options, extended: Boolean(extended), current: await get(), set: async value => {
+      options, extended: Boolean(extended), current: await get(), get, set: async value => {
         if (!options.some(option => option.id === value)) throw new Error('Taxa fora da faixa suportada.');
         await this.request(index, extended ? 0x30 : 0x20, [value]);
         return get();
