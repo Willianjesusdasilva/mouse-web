@@ -78,3 +78,11 @@ footer { margin: 26px 0; color: var(--muted); }
 .profile-fields { display: flex; gap: 12px; flex-wrap: wrap; }
 .profile-fields label { display: grid; gap: 5px; }
 .profile-fields input { width: 104px; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; background: var(--control); color: var(--ink); padding: 0 10px; font: inherit; }
+
+.report { padding-block: 32px; }
+.report > p { margin-bottom: 22px; }
+.report .panel { margin-bottom: 14px; }
+.report table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: .86rem; }
+.report th, .report td { text-align: left; border-bottom: 1px solid var(--line); padding: 8px 5px; }
+.report a, footer a { color: var(--accent); }
+.report code { overflow-wrap: anywhere; }

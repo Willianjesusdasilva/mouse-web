@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teste de taxa no Windows · Mouse Web</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="top"><div class="wrap top-inner"><a class="brand" href="./">← Mouse Web</a></div></header>
+  <main class="wrap report">
+    <h1>Teste de taxa no Windows</h1>
+    <p>PRO X 2 via LIGHTSPEED, com G HUB fechado, perfil interno a 1600 DPI e taxa reportada de 8000 Hz.</p>
+    <section class="panel">
+      <h2>Eventos recebidos pelo Windows</h2>
+      <table>
+        <thead><tr><th scope="col">Captura em primeiro plano</th><th scope="col">Melhor segundo</th><th scope="col">Pico em 250 ms</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Raw Input</th><td>3317 eventos/s</td><td>3424 eventos/s</td></tr>
+          <tr><th scope="row">Raw Input com leitura em lote</th><td>3530 eventos/s</td><td>4048 eventos/s</td></tr>
+        </tbody>
+      </table>
+      <p>As capturas medem os eventos entregues pelo Windows ao aplicativo. Para localizar onde a taxa cai entre o receptor e o Windows, seria necessário medir também o tráfego USB.</p>
+    </section>
+    <section class="panel">
+      <h2>Reproduzir a captura</h2>
+      <p>Baixe os dois arquivos na mesma pasta. No Windows PowerShell, execute <code>.\measure-buffered.ps1</code>. Clique em <strong>Iniciar 12 segundos</strong> e faça movimentos rápidos e largos com a janela em foco.</p>
+      <ul>
+        <li><a href="./windows/measure-buffered.ps1" download>Script do Windows PowerShell</a></li>
+        <li><a href="./windows/MouseRateBuffered.cs" download>Código do medidor Raw Input</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
