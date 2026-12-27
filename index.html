@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111411">
+  <title>Mouse Web</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap top-inner">
+    <a class="brand" href="./"><span class="mouse-icon" aria-hidden="true"></span> Mouse Web</a>
+    <span id="status" class="status" role="status">Desconectado</span>
+  </div></header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="device-name">
+      <div class="hero-copy">
+        <p class="eyebrow">DISPOSITIVO LOGITECH</p>
+        <h1 id="device-name">Seu mouse, direto no navegador.</h1>
+        <p id="description">Conecte seu mouse para ver a bateria e ajustar as configurações disponíveis.</p>
+        <div class="actions">
+          <button id="connect" class="primary">Conectar mouse <span aria-hidden="true">↗</span></button>
+          <button id="refresh" hidden>Atualizar</button>
+          <button id="disconnect" hidden>Desconectar</button>
+        </div>
+      </div>
+      <div class="mouse-art" aria-hidden="true">
+        <div class="mouse-shell"><div class="mouse-buttons"></div><div class="wheel"></div><i></i></div>
+      </div>
+    </section>
+    <p id="message" role="status" hidden></p>
+    <section class="dashboard" aria-label="Painel do mouse">
+      <article class="panel battery">
+        <h2>Bateria</h2>
+        <div id="battery" class="reading">—</div>
+        <progress id="charge" max="100" aria-label="Carga da bateria" hidden></progress>
+        <p id="battery-detail">Aguardando conexão</p>
+      </article>
+      <article class="panel settings">
+        <h2>Configurações</h2>
+        <form id="dpi-form">
+          <div><label for="dpi">Sensibilidade</label><p id="dpi-detail">DPI do sensor</p></div>
+          <div class="control"><select id="dpi" aria-describedby="dpi-detail" disabled><option>—</option></select><button disabled>Aplicar</button></div>
+        </form>
+        <form id="rate-form">
+          <div><label for="rate">Taxa de atualização</label><p>Envios por segundo</p></div>
+          <div class="control"><select id="rate" disabled><option>—</option></select><button disabled>Aplicar</button></div>
+        </form>
+        <form id="mode-form" hidden>
+          <div><label for="mode">Modo do mouse</label><p>Perfil interno ou ajustes ativos</p></div>
+          <div class="control"><select id="mode" aria-describedby="mode-note"></select><button>Aplicar</button></div>
+        </form>
+        <p id="mode-note" hidden>Selecione o modo Host para ajustar DPI e taxa. Esses ajustes ativos não são gravados no perfil interno.</p>
+      </article>
+    </section>
+    <footer>Conexão local via WebHID <span aria-hidden="true">·</span> Chrome ou Edge no computador</footer>
+  </main>
+</body>
+</html>
