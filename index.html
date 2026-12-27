@@ -36,6 +36,7 @@
         <div id="battery" class="reading">—</div>
         <progress id="charge" max="100" aria-label="Carga da bateria" hidden></progress>
         <p id="battery-detail">Aguardando conexão</p>
+        <dl class="telemetry"><div><dt>Taxa atual</dt><dd id="live-rate">—</dd></div><div><dt>Distância de levantamento</dt><dd id="lift-off">—</dd></div></dl>
       </article>
       <article class="panel settings">
         <h2>Configurações</h2>
@@ -51,7 +52,18 @@
           <div><label for="mode">Modo do mouse</label><p>Perfil interno ou ajustes ativos</p></div>
           <div class="control"><select id="mode" aria-describedby="mode-note"></select><button>Aplicar</button></div>
         </form>
-        <p id="mode-note" hidden>Selecione o modo Host para ajustar DPI e taxa. Esses ajustes ativos não são gravados no perfil interno.</p>
+        <section id="onboard" hidden aria-labelledby="onboard-title">
+          <h3 id="onboard-title">Memória interna</h3>
+          <p id="profile-detail"></p>
+          <form id="profile-form">
+            <div class="profile-fields">
+              <label for="profile-dpi">DPI padrão<input id="profile-dpi" type="number" inputmode="numeric" required></label>
+              <label for="profile-rate">Taxa de atualização<select id="profile-rate" required></select></label>
+            </div>
+            <button class="primary" id="profile-save">Salvar no mouse</button>
+          </form>
+        </section>
+        <p id="mode-note" hidden></p>
       </article>
     </section>
     <footer>Conexão local via WebHID <span aria-hidden="true">·</span> Chrome ou Edge no computador</footer>

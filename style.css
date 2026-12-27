@@ -67,3 +67,14 @@ footer { margin: 26px 0; color: var(--muted); }
   .mouse-art { display: none; }
   form { align-items: flex-start; flex-direction: column; }
 }
+
+.telemetry { margin: 16px 0 0; border-top: 1px solid var(--line); }
+.telemetry > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding-top: 9px; }
+.telemetry dt, #profile-detail { color: var(--muted); font-size: .8rem; }
+.telemetry dd { margin: 0; font-size: .9rem; font-weight: 650; }
+#onboard { margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--line); }
+#onboard h3 { margin: 0 0 3px; font-size: .95rem; }
+#profile-form { flex-wrap: wrap; border: 0; align-items: flex-end; }
+.profile-fields { display: flex; gap: 12px; flex-wrap: wrap; }
+.profile-fields label { display: grid; gap: 5px; }
+.profile-fields input { width: 104px; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; background: var(--control); color: var(--ink); padding: 0 10px; font: inherit; }

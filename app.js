@@ -1,3 +1,4 @@
+import { onboardProfile } from './onboard.js';
 import { Mouse, supportsHidpp, vendorId } from './hidpp.js';
 
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(node => [node.id, node]));
@@ -21,6 +22,7 @@ function syncControls() {
   ui.disconnect.hidden = !mouse;
   ui.refresh.hidden = !mouse;
   ui.disconnect.disabled = ui.refresh.disabled = busy;
+  ui['profile-dpi'].disabled = ui['profile-rate'].disabled = ui['profile-save'].disabled = busy || !settings.profile;
   for (const key of forms) {
     const select = ui[key];
     select.disabled = busy || !settings[key] || Boolean(key !== 'mode' && onboard);
@@ -39,7 +41,30 @@ function render() {
   ui['battery-detail'].textContent = battery?.detail ?? (mouse ? 'Indisponível neste momento' : 'Aguardando conexão');
   ui['dpi-detail'].textContent = settings.dpi?.separateY ? 'DPI do eixo horizontal (X)' : 'DPI do sensor';
   ui['mode-form'].hidden = !settings.mode;
-  ui['mode-note'].hidden = !settings.mode;
+  const profile = settings.profile;
+  const liveRate = settings.rate?.options.find(option => option.id === settings.rate.current);
+  ui['live-rate'].textContent = liveRate ? liveRate.hz + ' Hz' : '—';
+  ui['lift-off'].textContent = ({ 1: 'Baixa', 2: 'Média', 3: 'Alta' })[settings.dpi?.lod] ?? '—';
+  ui.onboard.hidden = !profile;
+  ui['dpi-form'].hidden = ui['rate-form'].hidden = Boolean(profile && settings.mode?.current === 1);
+  ui['mode-note'].hidden = !settings.mode || Boolean(profile);
+  ui['mode-note'].textContent = settings.mode?.current === 1
+    ? 'Para ajustes ativos neste modelo, selecione o modo Host.'
+    : 'Os ajustes ativos no modo Host não são gravados no perfil interno.';
+  if (profile) {
+    ui['profile-detail'].textContent = 'Perfil ' + profile.sector + ' · '
+      + (profile.wireless ? 'LIGHTSPEED' : 'USB') + ' · O perfil será ativado ao salvar.';
+    const input = ui['profile-dpi'];
+    input.min = Math.min(profile.currentDpi, ...profile.dpiOptions);
+    input.max = Math.max(profile.currentDpi, ...profile.dpiOptions);
+    input.value = profile.currentDpi;
+    const rates = profile.rates.map(option => new Option(option.hz + ' Hz', option.id));
+    if (!profile.rates.some(option => option.id === profile.currentRate)) {
+      rates.unshift(new Option('Valor salvo', profile.currentRate));
+    }
+    ui['profile-rate'].replaceChildren(...rates);
+    ui['profile-rate'].value = profile.currentRate;
+  }
   for (const key of forms) {
     const setting = settings[key];
     const options = setting?.options.map(option => {
@@ -72,11 +97,21 @@ async function refresh(target) {
     }
   }
   if (target !== mouse) return;
+  let profileError = '';
+  if (results.mode) {
+    try {
+      results.profile = await onboardProfile(target, results.dpi, results.rate);
+    } catch (error) {
+      profileError = error.message;
+    }
+  }
+  if (target !== mouse) return;
   battery = results.battery;
   settings = results;
   if (settings.mode) settings.mode.options = [{ id: 1, label: 'Memória interna' }, { id: 2, label: 'Host' }];
   render();
   if (failures.length) message('Falha ao ler ' + failures.join(', ') + '. Use Atualizar para tentar de novo.', true);
+  else if (profileError) message(profileError, true);
 }
 
 async function run(action) {
@@ -150,6 +185,23 @@ for (const key of forms) {
     });
   };
 }
+
+ui['profile-form'].onsubmit = event => {
+  event.preventDefault();
+  run(async () => {
+    const target = mouse;
+    const profile = settings.profile;
+    if (!target || !profile) return;
+    try {
+      await profile.save(ui['profile-dpi'].valueAsNumber, Number(ui['profile-rate'].value));
+    } catch (error) {
+      await refresh(target);
+      throw error;
+    }
+    await refresh(target);
+    if (mouse === target && ui.message.hidden) message('DPI e taxa salvos na memória interna.');
+  });
+};
 
 navigator.hid?.addEventListener('disconnect', ({ device }) => {
   if (mouse?.device !== device) return;

@@ -21,7 +21,7 @@ export class Mouse {
     this.softwareId = 7;
   }
 
-  async request(index, fn, params = []) {
+  async request(index, fn, params = [], timeoutMs = 1100) {
     if (this.pending) throw new Error('O mouse já está processando um comando.');
     const address = this.address;
     this.softwareId = (this.softwareId % 15) + 1;
@@ -49,7 +49,7 @@ export class Mouse {
           resolve(bytes.slice(3));
         }
       };
-      const timeout = setTimeout(() => fail(new Error('O mouse não respondeu.')), 1100);
+      const timeout = setTimeout(() => fail(new Error('O mouse não respondeu.')), timeoutMs);
       this.pending = fail;
       this.device.addEventListener('inputreport', receive);
       this.device.sendReport(longReport, packet).catch(error => {
@@ -150,13 +150,13 @@ export class Mouse {
       const current = await get();
       const y = flags & 1 ? word(current, 5) || word(current, 7) : 0;
       const lod = flags & 2 ? current[9] : 0;
-      if ((flags & 1 && !y) || lod > 2 || lod === undefined) throw new Error('Não foi possível preservar os outros ajustes do sensor.');
+      if ((flags & 1 && !y) || lod > 3 || lod === undefined) throw new Error('Não foi possível preservar os outros ajustes do sensor.');
       await this.request(index, write, extended ? [0, ...split(value), ...split(y), lod] : [0, ...split(value)]);
       const updated = await get();
       return word(updated, 1) || word(updated, 3);
     };
     const initial = await get();
-    return { options, current: word(initial, 1) || word(initial, 3), set: setX, separateY: Boolean(flags & 1) };
+    return { options, current: word(initial, 1) || word(initial, 3), set: setX, separateY: Boolean(flags & 1), lod: flags & 2 ? initial[9] : null };
   }
 
   async reportRate() {
@@ -171,7 +171,7 @@ export class Mouse {
     if (!options.length) return null;
     const get = async () => (await this.request(index, extended ? 0x20 : 0x10))[0];
     return {
-      options, current: await get(), set: async value => {
+      options, extended: Boolean(extended), current: await get(), set: async value => {
         if (!options.some(option => option.id === value)) throw new Error('Taxa fora da faixa suportada.');
         await this.request(index, extended ? 0x30 : 0x20, [value]);
         return get();
