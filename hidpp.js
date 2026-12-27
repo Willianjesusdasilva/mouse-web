@@ -43,7 +43,9 @@ export class Mouse {
         const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
         if (bytes[0] !== address && !(address === 255 && bytes[0] === 0)) return;
         if ([0xff, 0x8f].includes(bytes[1]) && bytes[2] === index && bytes[3] === command) {
-          fail(new Error('O mouse recusou o comando (HID++ ' + bytes[4] + ').'));
+          const error = new Error('O mouse recusou o comando (HID++ ' + bytes[4] + ').');
+          error.hidppCode = bytes[4];
+          fail(error);
         } else if (bytes[1] === index && bytes[2] === command) {
           cleanup();
           resolve(bytes.slice(3));

@@ -36,6 +36,30 @@ async function writeSector(mouse, index, sector, bytes) {
   await mouse.request(index, 0x80, [], 4000);
 }
 
+async function repairDirectory(mouse, index, sector, profileCount) {
+  // This LIGHTSPEED receiver exposed a populated directory with a zero CRC
+  // while the mouse ran the matching factory ROM profile.
+  if (mouse.device.productId !== 0xc54d || profileCount !== 5) return false;
+  const directory = await readSector(mouse, index, 0);
+  const end = profileLength - 2;
+  if (word(directory, end) !== 0 || checksum(directory) === 0) return false;
+
+  for (let slot = 1; slot <= profileCount; slot++) {
+    const offset = (slot - 1) * 4;
+    if (word(directory, offset) !== slot || directory[offset + 2] !== Number(slot === sector)
+      || directory[offset + 3] !== 0) return false;
+  }
+  if (word(directory, profileCount * 4) !== 0xffff) return false;
+
+  const repaired = directory.slice();
+  repaired.set(split(checksum(directory)), end);
+  await writeSector(mouse, index, 0, repaired);
+  if (!equal(await readSector(mouse, index, 0), repaired)) {
+    throw new Error('O mouse não confirmou a correção do índice de perfis.');
+  }
+  return true;
+}
+
 export async function onboardProfile(mouse, dpi, rate) {
   if (!dpi || !rate?.extended) return null;
   const wireless = mouse.transport === 'Receptor USB';
@@ -116,13 +140,25 @@ export async function onboardProfile(mouse, dpi, rate) {
       try {
         const [mode] = await mouse.request(index, 0x20);
         if (mode !== 1) await mouse.request(index, 0x10, [1], 4000);
-        await mouse.request(index, 0x30, split(sector), 4000);
-        await mouse.request(index, 0xc0, [stage]);
+        try {
+          await mouse.request(index, 0x30, split(sector), 4000);
+        } catch (error) {
+          const factoryProfile = await getActive() === (0x100 | sector);
+          if (error.hidppCode !== 2 || !factoryProfile
+            || !await repairDirectory(mouse, index, sector, info[3])) throw error;
+          await mouse.request(index, 0x30, split(sector), 4000);
+        }
         if ((await mouse.request(index, 0x20))[0] !== 1 || await getActive() !== sector) {
           throw new Error('Perfil não ativado.');
         }
+      } catch (error) {
+        throw new Error('Perfil salvo. Falha na ativação: ' + error.message);
+      }
+      try {
+        const [activeStage] = await mouse.request(index, 0xb0);
+        if (activeStage !== stage) await mouse.request(index, 0xc0, [stage]);
       } catch {
-        throw new Error('Perfil conferido na memória. O mouse não confirmou a ativação.');
+        throw new Error('Perfil salvo e ativo. O mouse não confirmou a seleção do estágio de DPI padrão.');
       }
     },
   };
